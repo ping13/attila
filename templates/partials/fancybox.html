@@ -44,7 +44,7 @@
             width: 100%; max-width: 1200px; margin-top: 1em; margin-bottom: 1.5em !important;"  >
   {% for image in images %}
     <a href="{{ image[0] }}" data-fancybox="{{ id }}" data-caption="{{ image[1]|e }}" style="flex: 1; display: flex;{% if max_height %} justify-content: center;{% endif %}">
-      <img alt="{{ image[1]|striptags|e }}" src="{{ image[0] }}"{% if images|length == 1 %} title="{{ image[1]|e }}"{% endif %} style="max-width: 100%; height: auto;{% if max_height %} max-height: {{ max_height }};{% endif %} object-fit: contain;" />
+      <img alt="{{ image[1]|striptags|e }}" src="{{ image[0] }}"{% if images|length == 1 %} title="{{ image[1]|striptags|e }}"{% endif %} style="max-width: 100%; height: auto;{% if max_height %} max-height: {{ max_height }};{% endif %} object-fit: contain;" />
     </a>
   {% endfor %}
 </div>
