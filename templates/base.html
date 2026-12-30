@@ -202,7 +202,13 @@
     {% block content %}{% endblock content %}
     <div class="nav-footer">
       <nav class="nav-wrapper" aria-label="Footer">
-        <span class="nav-copy">{{ SITENAME }} &copy; {{ COPYRIGHT_YEAR|default(2023) }}
+        <span class="nav-copy">
+        {% if WRITING_LICENSE_PAGE and WRITING_LICENSE %}
+          &copy; {{ AUTHOR }} {{ COPYRIGHT_YEAR }}
+          · <a href="{{ SITEURL }}/{{ WRITING_LICENSE_PAGE }}">{% if article is defined and not writing_license %}Writing licence{% else %}Writing · {{ WRITING_LICENSES[WRITING_LICENSE].label }}{% endif %}</a>
+        {% else %}
+          {{ SITENAME }} &copy; {{ COPYRIGHT_YEAR|default(2023) }}
+        {% endif %}
         {% for name,link in SOCIAL if name.lower() in ['rss', 'rss-square', 'feed'] %}
           <a class="nav-rss" title="RSS" href="{{ link }}"><i class="icon icon-rss"></i></a>
         {% endfor %}

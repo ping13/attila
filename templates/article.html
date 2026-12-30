@@ -1,6 +1,10 @@
 {% extends "base.html" %}
 {% from 'partials/reading.html' import minutes %}
 
+{% if WRITING_LICENSE and article.status == 'published' %}
+  {% set writing_license = WRITING_LICENSES.get(article.metadata.get('license', WRITING_LICENSE)|lower|trim) %}
+{% endif %}
+
 {% block title %}{{ article.title }}{% endblock %}
 
 {# <!-- Choosing cover image --> #}
@@ -29,6 +33,9 @@
 {% block canonical_url %}<link href="{{ SITEURL }}/{{ article.url }}" rel="canonical" />{% endblock canonical_url %}
 {% block head %}
   {{ super() }}
+  {% if writing_license %}
+  <link rel="license" href="{{ writing_license.url|e }}">
+  {% endif %}
 
   {% for keyword in article.keywords %}
     <meta name="keywords" content="{{keyword}}" >
@@ -144,6 +151,16 @@
           <section class="post-content"{% if article.status == 'published' %} data-pagefind-body data-pagefind-meta="date:{{ article.locale_date }}"{% endif %}>
             {{article.content}}
           </section>
+
+          {% if writing_license %}
+          <aside class="writing-license" aria-label="Article licence">
+            © {{ article.date.year }} {{ AUTHOR }} · Original text licensed under
+            <a href="{{ writing_license.url|e }}">{{ writing_license.label|e }}</a>.
+            <a href="{{ SITEURL }}/{{ WRITING_LICENSE_PAGE }}">Credits and exceptions</a>
+          </aside>
+          {% elif WRITING_LICENSE and article.status == 'published' %}
+          <aside class="writing-license">The standard blog licence does not apply to this article.</aside>
+          {% endif %}
 
           {% set post_footer_inline_style="" %}
           {% if SHOW_AUTHOR_BIO_IN_ARTICLE | default(False) %}

@@ -10,6 +10,7 @@
 {# display name: TAG_META title (e.g. "AI"), else the title-cased tag #}
 {% set tag_title = tag.name | title %}
 {% if TAG_META and TAG_META[tag.name.lower()] %}
+  {% set collection = TAG_META[tag.name.lower()].collection %}
   {% set tag_cover = TAG_META[tag.name.lower()].cover %}
   {% set tag_color = TAG_META[tag.name.lower()].color %}
   {% set tag_description = TAG_META[tag.name.lower()].description %}
@@ -49,6 +50,20 @@
 {% block canonical_url %}<link href="{{ SITEURL }}/{{tag.url}}" rel="canonical" />{% endblock canonical_url %}
 
 {% block header %}
+  {% if collection %}
+    <header class="collection-hero">
+      <div class="cover"><img class="image-process-large-photo" src="{{ selected_cover }}" alt="" /></div>
+      <div class="inner">
+        <h1>{{ tag_title }}</h1>
+        <p>{{ tag_description }}</p>
+        <div class="collection-links">
+          {% for label, url in TAG_META[tag.name.lower()].links %}
+          <a href="{{ url }}">{{ label }} <span aria-hidden="true">↗</span></a>
+          {% endfor %}
+        </div>
+      </div>
+    </header>
+  {% else %}
     <!-- Page Header -->
     <!-- Set your background image for this header on the line below. -->
     <header class="blog-header {% if selected_cover or selected_color %} has-cover {% endif %}">
@@ -82,13 +97,18 @@
         {% endif %}
       </div>
     </header>
+  {% endif %}
 {% endblock header %}
 
 {% block content %}
 
 <div id="index" class="container">
   <main class="content" role="main">
-    {% include "partials/loop.html" %}
+    {% if collection %}
+      {% include "partials/collection.html" %}
+    {% else %}
+      {% include "partials/loop.html" %}
+    {% endif %}
   </main>
 </div>
 {% endblock content %}

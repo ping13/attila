@@ -1,0 +1,25 @@
+{% from 'partials/reading.html' import minutes %}
+<section class="inner collection">
+  <h2>Project notes <span>{{ articles|length }}</span></h2>
+  <div class="collection-grid">
+    {% for item in articles_page.object_list %}
+    {% set image = item.collection_image or item.cover or item.og_image %}
+    <a class="hub-card" href="{{ SITEURL }}/{{ item.url }}">
+      {% if image %}
+      {% set remote = image.startswith('http') %}
+      <img class="hub-card-image{% if not remote %} image-process-card{% endif %}" src="{{ image if remote else SITEURL ~ '/' ~ image.lstrip('/') }}" alt="" loading="lazy" decoding="async" />
+      {% endif %}
+      <div class="hub-card-body">
+        <span class="hub-card-date"><time datetime="{{ item.date.isoformat() }}">{{ item.date.strftime('%d %b %Y') }}</time> · {{ minutes(item) }} min read</span>
+        <h3 class="hub-card-title">{{ item.title }}</h3>
+        {% if loop.first %}
+        <span class="hub-card-summary">{{ item.summary|striptags|truncate(220) }}</span>
+        {% endif %}
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+{% if articles_paginator.num_pages > 1 %}
+  {% include 'partials/pagination.html' %}
+{% endif %}

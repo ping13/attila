@@ -31,8 +31,12 @@
 {
   "@context": "http://schema.org",
   "@type": "Article",
-  "name": "{{ article.title|striptags }}",
-  "headline": "{{ article.title|striptags }}",
+  {% if writing_license %}
+  "license": {{ writing_license.url|tojson }},
+  "copyrightHolder": {"@type": "Person", "name": {{ AUTHOR|tojson }}},
+  {% endif %}
+  "name": {{ article.title|striptags|tojson }},
+  "headline": {{ article.title|striptags|tojson }},
   "datePublished": "{{ article.date }}",
   "dateModified": "{{ article.modified }}",
   "author": {
@@ -42,6 +46,6 @@
   },
   "image": "{{ default_cover }}",
   "url": "{{ SITEURL }}/{{ article.url }}",
-  "description": "{{ description }}"
+  "description": {{ description|default('')|tojson }}
 }
 </script>
