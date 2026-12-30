@@ -86,7 +86,7 @@
     <section class="inner hub-section">
       <a class="hub-card hub-latest" href="{{ SITEURL }}/{{ latest.url }}">
         {% if cover %}
-        <img class="hub-card-image{% if not cover.startswith('http') %} image-process-card{% endif %}" src="{{ img_url(cover) }}" alt="" decoding="async" />
+        <img class="hub-card-image{% if not cover.startswith('http') %} image-process-card{% endif %}" fetchpriority="high" src="{{ img_url(cover) }}" alt="" decoding="async" />
         {% endif %}
         <span class="hub-card-body">
           <span class="hub-card-date"><strong>Latest article</strong> · {{ latest.date.strftime("%d %b %Y") }} · {{ minutes(latest) }} min read</span>

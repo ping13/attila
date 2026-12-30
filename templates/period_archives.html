@@ -24,7 +24,7 @@
 {% endif %}
 
 <!-- Year, Month, Date -->
-{% block canonical_url %}<link href="{{ SITEURL }}/{{ period_num[0] }}/{{ period_num[1] }}" rel="canonical" />{% endblock canonical_url %}
+{% block canonical_url %}<link href="{{ SITEURL }}/{{ output_file|replace('index.html', '') }}" rel="canonical" />{% endblock canonical_url %}
 
 {% block header %}
     <!-- Page Header -->
