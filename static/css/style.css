@@ -3553,3 +3553,19 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 .codehilite .vi { color: #BB60D5 } /* Name.Variable.Instance */
 .codehilite .vm { color: #BB60D5 } /* Name.Variable.Magic */
 .codehilite .il { color: #40A070 } /* Literal.Number.Integer.Long */
+
+@media (max-width: 640px) {
+    .favorites-prefix {
+        display: none;
+    }
+}
+
+/* Fit longer page titles in the same single-row banner as the archive. */
+.page-template .blog-header {
+    margin-bottom: calc(4rem + 2vw);
+}
+
+.page-template .blog-header .post-title.long-title {
+    font-size: min(4rem, 7.5vw);
+    line-height: 5rem;
+}

@@ -34,15 +34,9 @@
     <!-- Set your background image for this header on the line below. -->
     <header class="blog-header {% if selected_cover or selected_color %} has-cover {% endif %}">
       <div class="inner">
-        <div class="box blog-box">
-          <h1 class="blog-name">Recent Web Favorites</h1>
-          {% if SITESUBTITLE %}
-          <span class="blog-description">{{ SITESUBTITLE }}</span>
-          {% endif %}
-        </div>
-
+        <h1 class="post-title"><span class="favorites-prefix">Recent Web </span>Favorites</h1>
         {% if selected_cover %}
-          <div class="blog-cover cover">
+          <div class="post-cover cover">
             {% if "image_process" is plugin_enabled and (not selected_cover.startswith('http') or (SITEURL and selected_cover.startswith(SITEURL))) %}{# remote covers can't be resized #}
               <img class="image-process-large-photo" src="{{ selected_cover }}" alt="{{ current_title }}" />
             {% else %}
@@ -50,7 +44,7 @@
             {% endif %}
           </div>
         {% elif selected_color %}
-          <div class="blog-cover cover" style="background-color: {{ selected_color }}">
+          <div class="post-cover cover" style="background-color: {{ selected_color }}"></div>
         {% endif %}
       </div>
     </header>
