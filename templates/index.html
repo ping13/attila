@@ -73,7 +73,7 @@
         <p class="hub-links">
           {% if aboutpage %}<a href="{{ SITEURL }}/{{ aboutpage.url }}">About me</a>{% endif %}
           <a href="{{ SITEURL }}/tag/topoprint/">Topoprint</a>
-          {% if subscribepage %}<a href="{{ SITEURL }}/{{ subscribepage.url }}">Subscribe</a>{% endif %}
+          {% if subscribepage %}<a class="hub-subscribe-link" href="#subscribe">Subscribe</a>{% endif %}
         </p>
       </div>
     </section>
@@ -94,7 +94,7 @@
           <span class="hub-card-image hub-card-placeholder" aria-hidden="true"></span>
           {% endif %}
           <span class="hub-card-body">
-            <time class="hub-card-date" datetime="{{ article.date.isoformat() }}">{{ article.locale_date }}</time>
+            <time class="hub-card-date" datetime="{{ article.date.isoformat() }}">{{ article.date.strftime("%d %b %Y") }}</time>
             <span class="hub-card-title">{{ article.title }}</span>
             <span class="hub-card-summary">{{ article.summary|striptags|truncate(140) }}</span>
           </span>
@@ -125,43 +125,27 @@
       </div>
     </article>
 
-    <!--- Print Your Track -->
-    {% set pyt = (TAG_META or {}).get('printyourtrack') %}
-    {% if pyt %}
+    {% if HOME_PROJECTS %}
     <section class="inner hub-section">
-      <div class="hub-strip hub-strip--wide">
-        {% if pyt.cover %}
-        <img class="hub-strip-image image-process-card" src="{{ img_url(pyt.cover) }}" alt="A terrain model with a route raised across the landscape" loading="lazy" decoding="async" />
-        {% endif %}
-        <div class="hub-strip-text">
-          <h2 class="hub-heading">Print Your Track</h2>
-          <p>{{ pyt.description }}</p>
-          <p class="hub-more"><a href="https://printyourtrack.com" target="_blank" rel="noopener">printyourtrack.com →</a></p>
-        </div>
-      </div>
-    </section>
-    {% endif %}
-
-    <!--- Topoprint -->
-    {% set topoprint = (TAG_META or {}).get('topoprint') %}
-    {% if topoprint %}
-    <section class="inner hub-section">
-      <div class="hub-strip">
-        {% if topoprint.cover %}
-        <img class="hub-strip-image image-process-card" src="{{ img_url(topoprint.cover) }}" alt="A Topodisc of the Landwasser Viaduct" loading="lazy" decoding="async" />
-        {% endif %}
-        <div class="hub-strip-text">
-          <h2 class="hub-heading">Topoprint</h2>
-          <p>{{ topoprint.description }}</p>
-          <p class="hub-more"><a href="{{ SITEURL }}/tag/topoprint/">All Topoprint posts →</a></p>
-        </div>
+      <h2 class="hub-heading">Projects</h2>
+      <div class="hub-cards hub-projects">
+        {% for project in HOME_PROJECTS %}
+        <a class="hub-card" href="{{ project.url }}">
+          <img class="hub-card-image image-process-card{% if project.crop %} hub-project-crop{% endif %}" src="{{ img_url(project.cover) }}" alt="" loading="lazy" decoding="async" />
+          <span class="hub-card-body">
+            <span class="hub-card-title">{{ project.title }}</span>
+            <span>{{ project.description }}</span>
+            <span class="hub-project-action">{{ project.action }} →</span>
+          </span>
+        </a>
+        {% endfor %}
       </div>
     </section>
     {% endif %}
 
     <!--- subscribe -->
     {% if subscribepage %}
-    <article class="post archives hub-subscribe">
+    <article id="subscribe" class="hub-section hub-subscribe" tabindex="-1">
       <div class="inner">
         <section class="post-content">
           {{subscribepage.content}}
