@@ -69,3 +69,30 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 });
+
+document.addEventListener('keydown', event => {
+    if (event.key !== '/' || event.defaultPrevented || event.repeat || event.isComposing ||
+        event.ctrlKey || event.metaKey || event.altKey || event.target.isContentEditable ||
+        event.target.closest('input, textarea, select, [role="textbox"], [role="dialog"]')) return;
+    const search = document.querySelector('a.nav-search');
+    if (!search) return;
+    event.preventDefault();
+    const input = document.querySelector('#search-input');
+    if (input) input.focus();
+    else window.location.assign(search.href);
+});
+
+const readingBar = document.querySelector('.progress-bar');
+const readingBody = document.querySelector('article.post .post-content');
+if (readingBar && readingBody) {
+    const updateProgress = () => {
+        const {top, height} = readingBody.getBoundingClientRect();
+        const distance = height - window.innerHeight;
+        const fraction = distance > 0 ? Math.max(0, Math.min(1, -top / distance)) : 0;
+        readingBar.style.transform = 'scaleX(' + fraction + ')';
+    };
+    window.addEventListener('scroll', updateProgress, {passive: true});
+    window.addEventListener('resize', updateProgress);
+    new ResizeObserver(updateProgress).observe(readingBody);
+    updateProgress();
+}

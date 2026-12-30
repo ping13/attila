@@ -1,0 +1,7 @@
+{% macro minutes(article) -%}
+  {%- if article.stats and 'read_mins' in article.stats -%}
+    {{ article.stats['read_mins'] }}
+  {%- else -%}
+    {{ ((article.content|striptags|wordcount) / 230)|round(0, 'ceil')|int }}
+  {%- endif -%}
+{%- endmacro %}

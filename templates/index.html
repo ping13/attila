@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from 'partials/reading.html' import minutes %}
 
 {% block head %}
     {{ super() }}
@@ -78,9 +79,25 @@
       </div>
     </section>
 
-    <!--- 3 last featured articles, as cards -->
-    {% set featured_articles = (articles|selectattr('category', 'equalto',
-    'feature')|sort(attribute='date', reverse=True)|list)[:3] %}
+    {% set ordered = articles|sort(attribute='date', reverse=True) %}
+    {% if ordered %}
+    {% set latest = ordered[0] %}
+    {% set cover = latest.cover or latest.og_image %}
+    <section class="inner hub-section">
+      <a class="hub-card hub-latest" href="{{ SITEURL }}/{{ latest.url }}">
+        {% if cover %}
+        <img class="hub-card-image{% if not cover.startswith('http') %} image-process-card{% endif %}" src="{{ img_url(cover) }}" alt="" decoding="async" />
+        {% endif %}
+        <span class="hub-card-body">
+          <span class="hub-card-date"><strong>Latest article</strong> · {{ latest.date.strftime("%d %b %Y") }} · {{ minutes(latest) }} min read</span>
+          <span class="hub-card-title">{{ latest.title }}</span>
+          <span class="hub-card-summary">{{ latest.summary|striptags|truncate(220) }}</span>
+        </span>
+      </a>
+    </section>
+    {% endif %}
+
+    {% set featured_articles = (ordered[1:]|selectattr('category', 'equalto', 'feature')|list)[:3] %}
     {% if featured_articles %}
     <section class="inner hub-section">
       <h2 class="hub-heading">Featured</h2>
@@ -105,8 +122,8 @@
     {% endif %}
 
     <!--- 5 most recent articles, archive style -->
-    {% set recent_articles = (articles|rejectattr('category', 'equalto',
-    'quick tip')|rejectattr('category', 'equalto', 'feature')|sort(attribute='date', reverse=True)|list)[:5] %}
+    {% set recent_articles = (ordered[1:]|rejectattr('category', 'equalto',
+    'quick tip')|rejectattr('category', 'equalto', 'feature')|list)[:5] %}
     <article class="post archives hub-recent">
       <div class="inner">
         <section class="post-content">
