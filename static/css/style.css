@@ -580,6 +580,20 @@ button,input,select,textarea {
     margin: 0 0 1rem 
 }
 
+.post-content .colophon :is(p, h1, h2, h3, h4, h5, h6) {
+    color: var(--color-content-main);
+}
+
+.post-content .colophon :is(h1, h2, h3, h4, h5, h6) {
+    font-size: 1.6rem;
+}
+
+
+.post-content .colophon p {
+    font-size: 0.8em;
+    line-height: 1.55;
+}
+
 .post-content details, summary {
     font-family: var(--font-secondary);
     margin: 0 0 0.5rem 
