@@ -52,48 +52,40 @@ jQuery(function($) {
    Menu
    ========================================================================== */
 
-  function menu() {
-    html.toggleClass('menu-active');
-  };
-
-  $('#menu').on({
-    'click': function() {
-      menu();
-    }
+  const mobile = window.matchMedia('(max-width: 640px)');
+  const toggle = document.querySelector('.nav-menu');
+  const navigation = document.querySelector('#main-nav');
+  function setMenu(open) {
+    html.toggleClass('menu-active', open);
+    toggle.setAttribute('aria-expanded', String(open));
+    navigation.inert = mobile.matches && !open;
+    document.querySelector('#wrapper').inert = open;
+    if (open) navigation.querySelector('ul a').focus({preventScroll: true});
+  }
+  function closeMenu() {
+    setMenu(false);
+    toggle.focus();
+  }
+  toggle.addEventListener('click', () => setMenu(!html.hasClass('menu-active')));
+  document.querySelector('.nav-close').addEventListener('click', closeMenu);
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && html.hasClass('menu-active')) closeMenu();
   });
-
-  $('.nav-menu').on({
-    'click': function() {
-      menu();
-    }
-  });
-
-  $('.nav-close').on({
-    'click': function() {
-      menu();
-    }
-  });
-
-  viewport.on({
-    'resize': function() {
-      html.removeClass('menu-active');
-    },
-    'orientationchange': function() {
-      html.removeClass('menu-active');
-    }
-  });
+  mobile.addEventListener('change', () => setMenu(false));
+  setMenu(false);
 
 /* ==========================================================================
    Parallax cover
    ========================================================================== */
 
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   var cover = $('.cover');
   var coverPosition = 0;
 
   function prlx() {
     if (cover.length >= 1) {
       var windowPosition = viewport.scrollTop();
-      (windowPosition > 0) ? coverPosition = Math.floor(windowPosition * 0.25): coverPosition = 0;
+      (!reducedMotion.matches && windowPosition > 0) ? coverPosition = Math.floor(windowPosition * 0.25): coverPosition = 0;
       cover.css({
         '-webkit-transform': 'translate3d(0, ' + coverPosition + 'px, 0)',
         'transform': 'translate3d(0, ' + coverPosition + 'px, 0)'

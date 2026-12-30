@@ -3,7 +3,7 @@
     {% if article.og_image|lower|truncate(4, True, '') == "http" %}
         {% set default_cover = article.og_image %}
     {% elif article.og_image.startswith('/') %}
-        {% set selected_cover = SITEURL+article.og_image %}
+        {% set default_cover = SITEURL+article.og_image %}
     {% else %}
         {% set default_cover = SITEURL+"/"+article.og_image %}
     {% endif %}
@@ -11,7 +11,7 @@
     {% if article.cover|lower|truncate(4, True, '') == "http" %}
         {% set default_cover = article.cover %}
     {% elif article.cover.startswith('/') %}
-        {% set selected_cover = SITEURL+article.cover %}
+        {% set default_cover = SITEURL+article.cover %}
     {% else %}
         {% set default_cover = SITEURL+"/"+article.cover %}
     {% endif %}
@@ -37,14 +37,14 @@
   {% endif %}
   "name": {{ article.title|striptags|tojson }},
   "headline": {{ article.title|striptags|tojson }},
-  "datePublished": "{{ article.date }}",
-  "dateModified": "{{ article.modified }}",
+  "datePublished": "{{ article.date.isoformat() }}",
+  {% if article.modified %}"dateModified": "{{ article.modified.isoformat() }}",{% endif %}
   "author": {
     "@type": "Person",
-    "name": "{{ article.author.name | title }}",
+    "name": {{ author_display|tojson }},
     "url": "{{ SITEURL }}/{{ article.author.url }}"
   },
-  "image": "{{ default_cover }}",
+  "image": {{ default_cover|tojson }},
   "url": "{{ SITEURL }}/{{ article.url }}",
   "description": {{ description|default('')|tojson }}
 }

@@ -1,3 +1,6 @@
+{% set body_html = article.content if article else page.content if page else '' %}
+{% set lightbox = 'data-fancybox' in body_html or output_file == 'favorites/index.html' %}
+{% set highlight = 'class="highlight"' in body_html or 'class="highlight ' in body_html %}
 <!DOCTYPE html>
 <html lang="{{ DEFAULT_LANG|default('en') }}">
 <head>
@@ -28,9 +31,6 @@
   {% endblock canonical_url %}
 
   <!-- Feed -->
-  {% for name,link in SOCIAL if name.lower() in ['rss', 'rss-square', 'feed'] %}
-  <link href="{{ link }}" type="application/atom+xml" rel="alternate" title="{{ SITENAME }} Full Atom Feed" />
-  {% else %}
   {% if FEED_ALL_ATOM %}
   <link href="{{ FEED_DOMAIN }}/{{ FEED_ALL_ATOM }}" type="application/atom+xml" rel="alternate"
     title="{{ SITENAME }} Full Atom Feed" />
@@ -71,13 +71,14 @@
   <link href="{{ FEED_DOMAIN }}/{{ AUTHOR_FEED_RSS .format(slug=author.slug) }}" type="application/rss+xml"
     rel="alternate" title="{{ SITENAME }} Author RSS Feed" />
   {% endif %}
-  {% endfor %}
 
   <link rel="preload" href="{{ SITEURL }}/{{ THEME_STATIC_DIR }}/font/libre-baskerville-latin-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="{{ SITEURL }}/{{ THEME_STATIC_DIR }}/font/fira-sans-v8-latin-regular.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" type="text/css" href="{{ SITEURL }}/{{ THEME_STATIC_DIR }}/css/style.css?v={{ style_css_hash|default('dev') }}">
+  {% if lightbox %}
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.css" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.css"></noscript>
+  {% endif %}
   
   {% if CSS_OVERRIDE %}
   <!-- CSS specified by the user -->
@@ -163,7 +164,7 @@
   {% set current_title='Tag '+tag.name %}
   {% endif %}
 
-  {% if category %}
+  {% if category and not article %}
   {% set body_class='category-template' %}
   {% set current_url='/'+category.url %}
   {% set current_title='Category '+category.name %}
@@ -195,11 +196,14 @@
 
 <body class="{{body_class}}">
 
+  <a class="skip-link" href="#main-content">Skip to content</a>
   {% include 'partials/navigation.html' %}
 
   <section id="wrapper" class="page-wrapper">
     {% block header %}{% endblock header %}
-    {% block content %}{% endblock content %}
+    <div id="main-content" tabindex="-1">
+      {% block content %}{% endblock content %}
+    </div>
     <div class="nav-footer">
       <nav class="nav-wrapper" aria-label="Footer">
         <span class="nav-copy">
@@ -210,10 +214,10 @@
           {{ SITENAME }} &copy; {{ COPYRIGHT_YEAR|default(2023) }}
         {% endif %}
         {% for name,link in SOCIAL if name.lower() in ['rss', 'rss-square', 'feed'] %}
-          <a class="nav-rss" title="RSS" href="{{ link }}"><i class="icon icon-rss"></i></a>
+          <a class="nav-rss" aria-label="RSS feed" title="RSS" href="{{ link }}"><i class="icon icon-rss"></i></a>
         {% endfor %}
         {% for name,link in SOCIAL if name.lower() in ['newsletter'] %}
-          <a class="nav-newsletter" title="Newsletter" href="{{ link }}"><i class="icon icon-mail"></i></a>
+          <a class="nav-newsletter" aria-label="Newsletter" title="Newsletter" href="{{ link }}"><i class="icon icon-mail"></i></a>
         {% endfor %}
         </span>
         <span class="nav-credits">
@@ -243,10 +247,19 @@
   </section>
 
   <script src="{{ SITEURL }}/{{ THEME_STATIC_DIR }}/js/jquery-3.6.4.slim.min.js"></script>
+  {% if highlight %}
   <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js"></script>
+  <script>
+    if (window.hljs) {
+      document.querySelectorAll('.highlight pre, pre.highlight > code[data-lang]').forEach(el => hljs.highlightElement(el));
+    }
+  </script>
+  {% endif %}
   <script type="text/javascript" src="{{ SITEURL }}/{{ THEME_STATIC_DIR }}/js/script.js"></script>
   <script type="text/javascript" src="{{ SITEURL }}/{{ THEME_STATIC_DIR }}/js/local.js"></script>
+  {% if lightbox %}
   <script src="https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.umd.js"></script>
+  {% endif %}
   {% if JS_OVERRIDE %}
   <!-- Script specified by the user -->
   {% for js in JS_OVERRIDE %}
@@ -262,19 +275,12 @@
   {% endif %}
   {% include 'partials/analytics.js' %}
   {% include 'partials/disqus.js' %}
-  <script type="text/javascript">
-    Fancybox.bind("[data-fancybox]", {
-        // Your custom options
-        videoAutoplay: false,
-        Slideshow: {
-          playOnStart: false,
-        },
-        Carousel: {
-            contentResize: true
-        }
-    });
+  {% if lightbox %}
+  <script>
+    if (window.Fancybox) Fancybox.bind("[data-fancybox]", {videoAutoplay: false, Carousel: {contentResize: true}});
   </script>
-  
+  {% endif %}
+
   <!-- 	The #block helper will pull in data from the #contentFor other template files. In this case, there's some JavaScript which we only want to use in article.html, but it needs to be included down here, after jQuery has already loaded. -->
   {% block scripts %}{% endblock scripts %}
 </body>

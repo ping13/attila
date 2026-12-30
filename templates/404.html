@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Page not found · {{ SITENAME }}{% endblock %}
+{% block canonical_url %}<meta name="robots" content="noindex">{% endblock %}
+{% block content %}
+<main class="inner missing-page">
+  <span class="hub-card-date">404</span>
+  <h1>Page not found</h1>
+  <p>The address may have changed. Try a search or <a href="{{ SITEURL }}/{{ ARCHIVES_URL }}">browse the archive</a>.</p>
+  <form action="{{ SITEURL }}/search/" role="search">
+    <input type="search" name="q" aria-label="Search articles" placeholder="Search articles" required>
+    <button type="submit">Search</button>
+  </form>
+  <section class="related-posts">
+    <h2>Recent articles</h2>
+    {% for item in articles[:3] %}
+    <a href="{{ SITEURL }}/{{ item.url }}">{{ item.title }}</a>
+    {% endfor %}
+  </section>
+</main>
+{% endblock %}

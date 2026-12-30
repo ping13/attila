@@ -96,3 +96,30 @@ if (readingBar && readingBody) {
     new ResizeObserver(updateProgress).observe(readingBody);
     updateProgress();
 }
+
+// Keep authored tables of contents and the original heading anchors intact.
+function addArticleContents(body) {
+    if (body.querySelector('.toc, nav[aria-label="Contents"]')) return;
+    const headings = [...body.querySelectorAll(':scope > :is(h2,h3)[id]')];
+    if (headings.length < 4) return;
+    const details = document.createElement('details');
+    details.className = 'article-toc';
+    const summary = document.createElement('summary');
+    summary.textContent = 'On this page';
+    const list = document.createElement('ol');
+    const hasSections = headings.some(h => h.tagName === 'H2');
+    for (const heading of headings) {
+        const item = document.createElement('li');
+        const link = document.createElement('a');
+        const label = heading.cloneNode(true);
+        label.querySelector('.headerlink')?.remove();
+        link.textContent = label.textContent.trim();
+        link.href = '#' + encodeURIComponent(heading.id);
+        if (hasSections && heading.tagName === 'H3') item.className = 'subheading';
+        item.append(link);
+        list.append(item);
+    }
+    details.append(summary, list);
+    headings[0].before(details);
+}
+document.querySelectorAll('.article-body').forEach(addArticleContents);

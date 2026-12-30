@@ -192,7 +192,7 @@ td,th {
     --color-background-overlay: rgba(37,40,43,0.9);
     --color-content-lead: #000;
     --color-content-main: #222426;
-    --color-content-secondary: #73777D
+    --color-content-secondary: #62676D
 }
 
 .theme-dark:root {
@@ -202,7 +202,7 @@ td,th {
     --color-background-overlay: rgba(9,10,13,0.9);
     --color-content-lead: #FFF;
     --color-content-main: #E1E3E6;
-    --color-content-secondary: #909499
+    --color-content-secondary: #A5A9AE
 }
 
 @media (prefers-color-scheme: dark) {
@@ -213,7 +213,7 @@ td,th {
         --color-background-overlay: rgba(9,10,13,0.9);
         --color-content-lead: #FFF;
         --color-content-main: #E1E3E6;
-        --color-content-secondary: #909499
+        --color-content-secondary: #A5A9AE
     }
 }
 
@@ -1814,7 +1814,7 @@ button,input,select,textarea {
     justify-content: space-between
 }
 
-.nav-header .nav-wrapper-control a {
+.nav-header .nav-wrapper-control :is(a, button) {
     position: relative;
     display: block;
     width: 100%;
@@ -1825,7 +1825,7 @@ button,input,select,textarea {
     transition: all ease-out 0.1s
 }
 
-.nav-header .nav-wrapper-control a i {
+.nav-header .nav-wrapper-control :is(a, button) i {
     display: inline-block;
     width: 4rem
 }
@@ -1835,7 +1835,7 @@ button,input,select,textarea {
     text-align: right
 }
 
-.nav-header .nav-wrapper-control a:focus,.nav-header .nav-wrapper-control a:hover {
+.nav-header .nav-wrapper-control :is(a, button):focus,.nav-header .nav-wrapper-control :is(a, button):hover {
     color: var(--color-content-main)
 }
 
@@ -1856,7 +1856,7 @@ button,input,select,textarea {
     }
 }
 
-.menu-active .nav-header .nav-wrapper-control a:focus,.menu-active .nav-header .nav-wrapper-control a:hover {
+.menu-active .nav-header .nav-wrapper-control :is(a, button):focus,.menu-active .nav-header .nav-wrapper-control :is(a, button):hover {
     color: var(--color-content-main-dark)
 }
 
@@ -2091,11 +2091,11 @@ button,input,select,textarea {
     display: block !important
 }
 
-.cover-active .nav-wrapper-control a {
+.cover-active .nav-wrapper-control :is(a, button) {
     color: rgba(255,255,255,0.8)
 }
 
-.cover-active .nav-wrapper-control a:focus,.cover-active .nav-wrapper-control a:hover {
+.cover-active .nav-wrapper-control :is(a, button):focus,.cover-active .nav-wrapper-control :is(a, button):hover {
     color: white
 }
 

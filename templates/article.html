@@ -31,6 +31,7 @@
 {% endif %}
 
 {% block canonical_url %}<link href="{{ SITEURL }}/{{ article.url }}" rel="canonical" />{% endblock canonical_url %}
+{% set author_display = (AUTHOR_META or {}).get(article.author.name|lower, {}).get('name', article.author.name) %}
 {% block head %}
   {{ super() }}
   {% if writing_license %}
@@ -50,7 +51,7 @@
   {% endif %}
 
   {% for author in article.authors %}
-    <meta name="author" content="{{ author }}">
+    <meta name="author" content="{{ (AUTHOR_META or {}).get(author.name|lower, {}).get('name', author.name)|e }}">
   {% endfor %}
 
   {% for tag in article.tags %}
@@ -148,7 +149,7 @@
     <main class="content" role="main">
         <article class="post">
         <div class="inner">
-          <section class="post-content"{% if article.status == 'published' %} data-pagefind-body data-pagefind-meta="date:{{ article.locale_date }}"{% endif %}>
+          <section class="post-content article-body"{% if article.status == 'published' %} data-pagefind-body data-pagefind-meta="date:{{ article.locale_date }}"{% endif %}>
             {{article.content}}
           </section>
 
@@ -275,55 +276,27 @@
           </aside>
           {% endif %}
 
-          <aside class="post-nav">
-            {% if article.next_article %}
-            <a class="post-nav-next" href="{{ SITEURL }}/{{ article.next_article.url}}">
-              <section class="post-nav-teaser">
-                <i class="icon icon-arrow-left"></i>
-                  <h2 class="post-nav-title">{{ article.next_article.title }}</h2>
-                <p class="post-nav-excerpt">{{ article.next_article.summary|striptags|truncate(90) }}</p>
-                <p class="post-nav-meta"><time datetime="{{ article.next_article.locale_date }}">{{ article.next_article.locale_date }}</time></p>
-              </section>
-            </a>
-            {% endif %}
-            {% if article.prev_article %}
-            <a class="post-nav-prev" href="{{ SITEURL }}/{{ article.prev_article.url}}">
-              <section class="post-nav-teaser">
-                <i class="icon icon-arrow-right"></i>
-                  <h2 class="post-nav-title">{{ article.prev_article.title }}</h2>
-                <p class="post-nav-excerpt">{{ article.prev_article.summary|striptags|truncate(90) }}</p>
-                <p class="post-nav-meta"><time datetime="{{ article.prev_article.locale_date }}">{{ article.prev_article.locale_date }}</time></p>
-              </section>
-            </a>
-            {% endif %}
-            <div class="clear"></div>
+          {% if not related and (article.prev_article or article.next_article) %}
+          <aside class="related-posts" aria-label="More articles">
+            <h2>More articles</h2>
+            {% for item in [article.next_article, article.prev_article] if item and item.status == 'published' %}
+            <a href="{{ SITEURL }}/{{ item.url }}"><span>{{ item.title }}</span><small>{{ minutes(item) }} min read</small></a>
+            {% endfor %}
           </aside>
-
+          {% endif %}
+          {% set subscribepage = pages | selectattr('slug', 'equalto', 'subscribe') | first %}
+          {% if subscribepage %}
+          <p class="subscribe-cta"><a href="{{ SITEURL }}/{{ subscribepage.url }}">Get new posts by email or RSS →</a></p>
+          {% endif %}
         </div>
-        </article>
-
-        <!--- subscribe: a link only, so the form's hCaptcha loads just on Home and the subscribe page -->
-        {% set subscribepage = pages | selectattr('slug', 'equalto', 'subscribe') | first %}
-        {% if subscribepage %}
-        <article class="post archives">
-          <div class="inner">
-            <section class="post-content">
-              <p class="subscribe-cta">
-                <i class="icon icon-mail" aria-hidden="true"></i>
-                Liked this? <a href="{{ SITEURL }}/{{ subscribepage.url }}">Get new posts by email or RSS →</a>
-              </p>
-            </section>
-          </div>
-        </article>
-        {% endif %}
-
+      </article>
     </main>
 {% endblock content %}
 
 
 {% block scripts %}
 {{ super() }}
-<!-- Add MathJax and FontAwesome for Asciidoc -->\
+<!-- Add MathJax and FontAwesome for Asciidoc -->
 {% if article.source_path and article.source_path.lower().endswith(('.adoc','.asciidoc')) %}
 <script type="text/x-mathjax-config">
   MathJax.Hub.Config({
@@ -355,50 +328,6 @@
   $(document).ready(function () {
 
 
-    var mdSelector=".highlight pre";
-    var rstSelector=".highlight pre";
-    // For ":source-highlighter: highlight.js`" in asciidoc
-    var adocSelector="pre.highlight > code[data-lang]"
-    {% if article.source_path and article.source_path.lower().endswith(('.md','.markdown')) %}
-    var selector=mdSelector;
-    {% elif article.source_path and article.source_path.lower().endswith(('.rst','.rest')) %}
-    var selector=rstSelector;
-    {% elif article.source_path and article.source_path.lower().endswith(('.adoc','.asciidoc')) %}
-    var selector=adocSelector;
-    {% else %}
-    var selector=rstSelector;
-    {% endif %}
-    // Format code blocks and add line numbers
-    function codestyling() {
-      $(selector).each(function(i, e) {
-        // Code highlight
-        hljs.highlightElement(e);
-        // No lines for plain text blocks
-        if (!$(this).hasClass('language-text')) {
-          var code = $(this);
-          // Calculate amount of lines
-          var lines = code.html().split(/\n(?!$)/g).length;
-          var numbers = [];
-          if (lines > 1) {
-            lines++;
-          }
-          for (i = 1; i < lines; i++) {
-            numbers += '<span class="line" aria-hidden="true">' + i + '</span>';
-          }
-          code.parent().append('<div class="lines">' + numbers + '</div>');
-        }
-      });
-    }
-
-    // Format code blocks only
-    function codestylingWithoutLineNumbers() {
-      $(selector).each(function(i, e) {
-        // Code highlight
-        hljs.highlightElement(e);
-      });
-    }
-
-    codestylingWithoutLineNumbers();
     {% if DISQUS_SITENAME and SITEURL and article.status != "draft" %}
       var disqus = '{{DISQUS_SITENAME}}';
       $('#show-disqus').on('click', function() {
